@@ -90,13 +90,38 @@ nav a:hover::after{transform:scaleX(1)}
   border-radius:50% 50% 44% 44%;border:5px solid var(--card);
   box-shadow:var(--shadow2);transition:transform .15s}
 
-/* ── MARQUEE ── */
-.mq{overflow:hidden;border-block:1px solid var(--line);padding:22px 0;background:var(--bg2)}
-.mq div{display:flex;gap:60px;width:max-content;animation:mq 28s linear infinite;
-  font:300 28px Outfit;color:var(--sky);white-space:nowrap;letter-spacing:.01em}
-.mq div span{color:var(--mut)}
+/* ── MARQUEE LOGOS ── */
+.mq{overflow:hidden;border-block:1px solid var(--line);padding:28px 0;background:var(--bg2)}
+.mq div{display:flex;gap:48px;width:max-content;animation:mq 32s linear infinite;
+  align-items:center;white-space:nowrap}
 .mq:hover div{animation-play-state:paused}
 @keyframes mq{to{transform:translateX(-50%)}}
+/* chaque logo */
+.mq-item{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  width:52px;height:52px;border-radius:14px;
+  background:var(--card);border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  transition:transform .25s,box-shadow .25s,border-color .25s,background .25s;
+  cursor:default;flex-shrink:0}
+.mq-item:hover{
+  transform:translateY(-6px) scale(1.12);
+  box-shadow:var(--shadow2);border-color:var(--blue);
+  background:#fff}
+.mq-item svg{width:28px;height:28px;transition:transform .25s}
+.mq-item:hover svg{transform:scale(1.1)}
+/* tooltip nom */
+.mq-item::after{
+  content:attr(data-label);
+  position:absolute;top:calc(100% + 9px);left:50%;
+  transform:translateX(-50%) translateY(-4px);
+  background:var(--ink);color:#fff;
+  font:600 11px "Instrument Sans";
+  border-radius:6px;padding:3px 9px;
+  white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .2s,transform .2s}
+.mq-item:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ── À PROPOS ── */
 .about{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;margin-top:34px}
