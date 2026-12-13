@@ -16,7 +16,7 @@ $name=h(v('first_name').' '.v('last_name'));
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?=$name?> — Portfolio</title>
 <meta name="description" content="<?=h(v('intro'))?>">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css"></head><body>
 <div id="bar"></div>
 <nav><div class="wrap"><b>MBJ</b><ul><li><a href="#apropos" data-en="About">À propos</a></li><li><a href="#competences" data-en="Skills">Compétences</a></li><li><a href="#projets" data-en="Projects">Projets</a></li><li><a href="#parcours" data-en="Education">Parcours</a></li><li><a href="#contact">Contact</a></li></ul><button id="lang" aria-label="Changer de langue">EN</button></div></nav>

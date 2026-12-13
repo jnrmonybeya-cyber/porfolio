@@ -8,7 +8,7 @@ let wi=0,ci=0,del=false;
 let t=del?35:80;if(!del&&ci>=w.length){del=true;t=1400}else if(del&&ci<=0){del=false;wi++;t=300}setTimeout(type,t)})();
 $("#lang").onclick=()=>{en=!en;document.documentElement.lang=en?"en":"fr";$("#lang").textContent=en?"FR":"EN";
 $$("[data-en]").forEach(e=>e.innerHTML=en?e.dataset.en:e.dataset.fr);wi=0;ci=0;del=false};
-$("#mq").innerHTML=[..."x".repeat(2)].map(()=>["PHP","Laravel","JavaScript","MySQL","Java","Python","HTML","CSS","Git","Linux"].map(t=>`<span>${t}</span>`).join("")).join("");
+$("#mq").innerHTML=[..."x".repeat(2)].map(()=>["PHP","Laravel","JavaScript","MySQL","Java","Python","HTML","CSS","Git","Linux"].map((t,i,a)=>`<span>${t}</span>${i<a.length-1?'<span style="opacity:.3;font-size:18px">·</span>':''}`).join("")).join("");
 addEventListener("pointermove",e=>{document.body.style.setProperty("--mx",e.clientX+"px");document.body.style.setProperty("--my",e.clientY+"px");
 const m=$("#me"),r=m.getBoundingClientRect();m.style.transform=`translate(${(e.clientX/innerWidth-.5)*-12}px,${(e.clientY/innerHeight-.5)*-12}px)`});
 addEventListener("scroll",()=>{$("#bar").style.width=scrollY/(document.body.scrollHeight-innerHeight)*100+"%"},{passive:true});
