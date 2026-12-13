@@ -18,8 +18,10 @@ $name=h(v('first_name').' '.v('last_name'));
 <meta name="description" content="<?=h(v('intro'))?>">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css"></head><body>
+<div id="cursor"></div><div id="cursor-ring"></div>
 <div id="bar"></div>
-<nav><div class="wrap"><b>MBJ</b><ul><li><a href="#apropos" data-en="About">À propos</a></li><li><a href="#competences" data-en="Skills">Compétences</a></li><li><a href="#projets" data-en="Projects">Projets</a></li><li><a href="#parcours" data-en="Education">Parcours</a></li><li><a href="#contact">Contact</a></li></ul><button id="lang" aria-label="Changer de langue">EN</button></div></nav>
+<nav><div class="wrap"><b>MBJ</b><ul><li><a href="#apropos" data-en="About">À propos</a></li><li><a href="#competences" data-en="Skills">Compétences</a></li><li><a href="#projets" data-en="Projects">Projets</a></li><li><a href="#parcours" data-en="Education">Parcours</a></li><li><a href="#contact">Contact</a></li></ul><div style="display:flex;align-items:center;gap:12px"><button id="lang" aria-label="Changer de langue">EN</button><button id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div></nav>
+<div id="nav-drawer"><a href="#apropos" data-en="About">À propos</a><a href="#competences" data-en="Skills">Compétences</a><a href="#projets" data-en="Projects">Projets</a><a href="#parcours" data-en="Education">Parcours</a><a href="#contact">Contact</a></div>
 
 <header class="hero"><div class="wrap"><div>
 <h1 class="rv"><?=h(v('first_name'))?><span><?=h(v('last_name'))?></span></h1>
@@ -58,7 +60,7 @@ $name=h(v('first_name').' '.v('last_name'));
 <div class="dots" id="dots"></div></section>
 
 <section id="parcours" style="background:var(--bg2)"><div class="wrap"><h2 class="rv" data-en="Education">Parcours</h2>
-<div class="tl rv"><?php foreach($edu as $i=>$e): ?>
+<div class="tl-wrap"><div class="tl rv"><?php foreach($edu as $i=>$e): ?>
 <div<?=$i===0?' class="now"':''?>><time><?=h($e['period'])?></time><h3<?=d($e['title_fr'],$e['title_en'])?>><?=h($e['title_fr'])?></h3><p<?=d($e['place_fr'],$e['place_en'])?>><?=h($e['place_fr'])?></p></div>
 <?php endforeach ?></div></div></section>
 
