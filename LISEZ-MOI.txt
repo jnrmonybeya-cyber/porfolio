@@ -1,0 +1,18 @@
+PORTFOLIO DYNAMIQUE : PHP 8 + MySQL
+
+INSTALLATION (WampServer)
+1. Copie ce dossier dans C:\wamp64\www\portfolio
+2. Démarre Wamp (Apache + MySQL). Si besoin, adapte config.php (DB_USER, DB_PASS).
+3. Ouvre http://localhost/portfolio/install.php : choisis ton identifiant et ton mot de passe (10 caractères minimum).
+4. SUPPRIME install.php.
+5. Site : http://localhost/portfolio/   |   Administration : http://localhost/portfolio/admin.php
+
+DANS L'ADMINISTRATION
+- Infos, photo, CV : textes FR/EN, contacts, chiffres, photo de profil, CV en PDF
+- Projets : ajouter / modifier / supprimer, photo, lien du projet, lien GitHub, technologies, ordre, visibilité
+- Compétences et Parcours : ajouter / modifier / supprimer
+- Mot de passe : modifiable
+
+BASE DE DONNÉES (database/schema.sql) : admins (mots de passe hachés), settings (infos, photo, CV), projects, skills, education.
+
+HÉBERGEMENT : GitHub Pages ne fait pas tourner PHP. Utilise un hébergeur PHP/MySQL (InfinityFree, Hostinger...), importe schema.sql, adapte config.php.
