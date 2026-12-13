@@ -45,7 +45,7 @@ $name=h(v('first_name').' '.v('last_name'));
 <?php endforeach ?></div></div></section>
 
 <section id="projets"><div class="wrap ph-head"><div><h2 class="rv" data-en="Projects">Projets</h2><p class="lead" data-en="Drag, scroll or use the arrows.">Fais glisser, défile ou utilise les flèches.</p></div>
-<div class="arr"><button id="pv" aria-label="Précédent">←</button><button id="nx" aria-label="Suivant">→</button></div></div>
+<div class="arr"><button id="pv" aria-label="Précédent"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><button id="nx" aria-label="Suivant"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button></div></div>
 <div class="track" id="track"><?php foreach($projects as $i=>$p): ?>
 <article class="card"><?php if($p['image']): ?><img class="vis" src="uploads/<?=h($p['image'])?>" alt="" style="object-fit:cover;width:100%"><?php else: ?><div class="vis v<?=$i%4+1?>"></div><?php endif ?>
 <div class="cb"><h3<?=d($p['title_fr'],$p['title_en'])?>><?=h($p['title_fr'])?></h3><small<?=d($p['sub_fr'],$p['sub_en'])?>><?=h($p['sub_fr'])?></small>

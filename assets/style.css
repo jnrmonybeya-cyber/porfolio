@@ -120,10 +120,44 @@ nav a:hover::after{transform:scaleX(1)}
 
 /* ── PROJETS ── */
 .ph-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
-.arr button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);
-  background:var(--card);color:var(--blue);font-size:20px;cursor:pointer;
-  margin-left:8px;transition:.2s;box-shadow:var(--shadow)}
-.arr button:hover{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:var(--shadow2)}
+
+/* --- Flèches carrousel --- */
+.arr{display:flex;align-items:center;gap:10px}
+.arr button{
+  position:relative;overflow:hidden;
+  width:50px;height:50px;border-radius:50%;
+  border:1.5px solid var(--line);
+  background:var(--card);color:var(--blue);
+  cursor:pointer;margin:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .25s,border-color .25s,color .25s,
+             box-shadow .25s,transform .2s,opacity .3s;
+  box-shadow:var(--shadow)}
+/* icône SVG flèche */
+.arr button svg{
+  width:20px;height:20px;stroke:currentColor;fill:none;
+  stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  transition:transform .25s}
+/* hover : fond plein + flèche qui avance */
+.arr button:hover{
+  background:var(--blue);border-color:var(--blue);
+  color:#fff;box-shadow:var(--shadow2);transform:scale(1.1)}
+#pv:hover svg{transform:translateX(-3px)}
+#nx:hover svg{transform:translateX(3px)}
+/* état désactivé en bout de carrousel */
+.arr button.disabled{
+  opacity:.35;cursor:default;
+  pointer-events:none;transform:none;box-shadow:none}
+/* ripple au clic */
+.arr button::after{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:rgba(26,86,219,.22);
+  transform:scale(0);opacity:1;
+  transition:transform .45s ease,opacity .45s ease;
+  pointer-events:none}
+.arr button.fired::after{transform:scale(2.4);opacity:0}
+
+/* --- Carrousel --- */
 .track{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;
   padding:36px max(28px,calc((100vw - 1052px)/2)) 20px;scrollbar-width:none;cursor:grab}
 .track::-webkit-scrollbar{display:none}
@@ -148,9 +182,42 @@ nav a:hover::after{transform:scaleX(1)}
 .cb small{color:var(--blue);font-size:13px;font-weight:600;letter-spacing:.03em}
 .cb p{color:var(--mut);font-size:15px;margin:12px 0 16px}
 .cb ul{padding-left:18px;color:var(--sub);font-size:14px;margin-bottom:16px;display:grid;gap:4px}
-.dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
-.dots b{width:7px;height:7px;border-radius:50%;background:var(--line);display:block;transition:.3s}
-.dots b.on{background:var(--blue);width:24px;border-radius:4px}
+
+/* --- Points de pagination --- */
+.dots{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:14px}
+.dots b{
+  position:relative;
+  width:8px;height:8px;border-radius:50%;
+  background:var(--line);border:1.5px solid transparent;
+  display:block;cursor:pointer;
+  transition:background .3s,width .35s,border-radius .35s,
+             transform .25s,border-color .3s,box-shadow .3s}
+/* point actif : pilule bleue */
+.dots b.on{
+  background:var(--blue);width:28px;border-radius:4px;
+  box-shadow:0 0 0 4px rgba(26,86,219,.15)}
+/* hover sur un point inactif */
+.dots b:not(.on):hover{
+  background:var(--sky2);border-color:var(--blue);
+  transform:scale(1.5)}
+/* tooltip numéro au-dessus du point */
+.dots b::before{
+  content:attr(data-idx);
+  position:absolute;bottom:calc(100% + 8px);left:50%;
+  transform:translateX(-50%) translateY(4px);
+  background:var(--ink);color:#fff;
+  font:600 11px "Instrument Sans";border-radius:6px;
+  padding:3px 7px;white-space:nowrap;
+  opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s}
+.dots b:hover::before{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ripple clic sur un point */
+.dots b::after{
+  content:"";position:absolute;inset:-6px;border-radius:50%;
+  background:rgba(26,86,219,.18);
+  transform:scale(0);opacity:1;pointer-events:none;
+  transition:transform .4s ease,opacity .4s ease}
+.dots b.pop::after{transform:scale(2);opacity:0}
 
 /* ── PARCOURS / TIMELINE ── */
 .tl{margin-top:40px;border-left:2px solid var(--line);padding-left:34px;display:grid;gap:38px}
