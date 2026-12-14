@@ -304,13 +304,72 @@ window.PROJECTS=<?=json_encode(array_map(function($p,$i){return[
 <section id="competences">
   <div class="wrap">
     <h2 class="rv" data-en="Skills">Compétences</h2>
-    <div class="sk rv">
-      <?php foreach($skills as $cat=>$g): ?>
-      <div>
-        <h3<?=d($cat,$g['en'])?>><?=h($cat)?></h3>
-        <div class="chips"><?php foreach($g['items'] as $n) echo '<span>'.h($n).'</span>'; ?></div>
-      </div>
-      <?php endforeach ?>
+
+    <?php
+    /* ── Helpers niveau langue ── */
+    function sk_level($name){
+      if(!preg_match('/\((.*?)\)/u',$name,$m)) return null;
+      $t=mb_strtolower($m[1]);
+      $map=['maternelle'=>5,'excellent'=>5,'courant'=>4,'avancé'=>4,'intermédiaire'=>3,'débutant'=>2,'notions'=>1];
+      foreach($map as $k=>$v) if(str_contains($t,$k)) return [$v, trim(preg_replace('/\s*\(.*\)/u','',$name)), $m[1]];
+      return null;
+    }
+    function sk_badge($name){
+      $w=preg_split('/\s+/u',trim($name));
+      return mb_strtoupper(count($w)>1 ? implode('',array_map(fn($x)=>mb_substr($x,0,1),$w)) : mb_substr($name,0,3));
+    }
+    ?>
+
+    <div class="sk-grid rv">
+    <?php $cardIdx=0; foreach($skills as $cat=>$g):
+      $items=$g['items'];
+      $isPrimary=($cardIdx===0);
+      $levels=array_map('sk_level',$items);
+      $isLangs=!in_array(null,$levels,true);
+      $isTools=($cardIdx===2); /* 3e carte = Outils */
+    ?>
+      <article class="sk-card<?=$isPrimary?' sk-primary':''?>">
+        <div class="sk-head">
+          <h3<?=d($cat,$g['en'])?>><?=h($cat)?></h3>
+          <span class="sk-count"><?=count($items)?></span>
+        </div>
+
+        <?php if($isLangs): ?>
+        <!-- Langues avec barres de niveau -->
+        <div class="sk-langs">
+          <?php foreach($levels as $lv): if(!$lv) continue; [$n,$name,$word]=$lv; ?>
+          <div class="sk-lang">
+            <div class="sk-lang-info">
+              <b><?=h($name)?></b>
+              <small><?=h(mb_convert_case($word,MB_CASE_TITLE))?></small>
+            </div>
+            <div class="sk-dots" aria-label="Niveau <?=$n?>/5" role="img">
+              <?php for($k=1;$k<=5;$k++) echo '<span class="sk-dot'.($k<=$n?' on':'').'"></span>'; ?>
+            </div>
+          </div>
+          <?php endforeach ?>
+        </div>
+
+        <?php elseif($isTools): ?>
+        <!-- Outils : pastilles -->
+        <div class="sk-chips">
+          <?php foreach($items as $n) echo '<span class="sk-chip">'.h($n).'</span>'; ?>
+        </div>
+
+        <?php else: ?>
+        <!-- Web / Programmation : tuiles avec badge -->
+        <div class="sk-tiles">
+          <?php foreach($items as $n): ?>
+          <div class="sk-tile">
+            <span class="sk-badge"><?=h(sk_badge($n))?></span>
+            <?=h($n)?>
+          </div>
+          <?php endforeach ?>
+        </div>
+        <?php endif ?>
+
+      </article>
+    <?php $cardIdx++; endforeach ?>
     </div>
   </div>
 </section>
