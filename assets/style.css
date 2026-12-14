@@ -333,6 +333,81 @@ h2::after{content:"";display:block;width:52px;height:4px;
   background:linear-gradient(90deg,var(--blue),var(--sky));
   border-radius:2px;margin-top:14px}
 
+/* ══════════════════════════════════════════
+   FORMULAIRE « QUEL BESOIN ? »
+   ══════════════════════════════════════════ */
+.besoin-section{
+  background:linear-gradient(145deg,var(--blue) 0%,var(--blue2) 100%);
+  padding:100px 0;color:#fff}
+.besoin-section h2{color:#fff}
+.besoin-section h2::after{background:rgba(255,255,255,.4)}
+.besoin-section .lead{color:rgba(255,255,255,.75);max-width:52ch}
+.besoin-intro{margin-bottom:52px}
+
+/* confirmation */
+.besoin-confirm{
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+  border-radius:24px;padding:52px 40px;text-align:center;max-width:480px;margin:0 auto}
+.confirm-icon{
+  width:64px;height:64px;border-radius:50%;
+  background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);
+  font-size:28px;line-height:64px;margin:0 auto 20px;display:block;text-align:center}
+.besoin-confirm h3{font-size:26px;color:#fff;margin-bottom:10px}
+.besoin-confirm p{color:rgba(255,255,255,.8);margin-bottom:28px}
+
+/* formulaire */
+.besoin-form{display:grid;gap:32px}
+.step{border:none;padding:0;margin:0}
+.step legend{
+  font:700 11px "Instrument Sans";letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(255,255,255,.6);
+  margin-bottom:16px;display:block}
+
+/* chips radio */
+.chip-group{display:flex;flex-wrap:wrap;gap:10px}
+.chip-radio input{position:absolute;opacity:0;width:0;height:0}
+.chip-radio span{
+  display:block;padding:9px 20px;border-radius:99px;
+  border:1.5px solid rgba(255,255,255,.35);
+  font:500 14px "Instrument Sans";color:rgba(255,255,255,.85);
+  cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .15s;
+  user-select:none}
+.chip-radio input:checked+span{
+  background:#fff;color:var(--blue);border-color:#fff;font-weight:700}
+.chip-radio span:hover{border-color:#fff;color:#fff;transform:translateY(-1px)}
+
+/* champs texte */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.step label{display:flex;flex-direction:column;gap:7px}
+.step label span{font:600 12px "Instrument Sans";letter-spacing:.05em;color:rgba(255,255,255,.7)}
+.step input[type=text],
+.step textarea{
+  background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);
+  border-radius:12px;padding:12px 16px;
+  color:#fff;font:400 15px "Instrument Sans";
+  transition:border-color .2s,background .2s;resize:vertical}
+.step input[type=text]::placeholder,
+.step textarea::placeholder{color:rgba(255,255,255,.4)}
+.step input[type=text]:focus,
+.step textarea:focus{
+  outline:none;border-color:#fff;background:rgba(255,255,255,.18)}
+.full{display:flex;flex-direction:column;gap:7px;margin-top:16px}
+.full span{font:600 12px "Instrument Sans";letter-spacing:.05em;color:rgba(255,255,255,.7)}
+
+/* erreur */
+.form-err{
+  background:rgba(255,80,80,.2);border:1px solid rgba(255,80,80,.4);
+  color:#fff;border-radius:10px;padding:12px 16px;font-size:14px}
+
+/* bouton soumission */
+.form-submit{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:8px}
+.form-submit .btn.p{background:#fff;color:var(--blue);border-color:#fff}
+.form-submit .btn.p:hover{background:var(--sky2);border-color:var(--sky2);transform:translateY(-2px)}
+.form-submit .btn.wa{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
+.form-submit .btn.wa:hover{background:rgba(255,255,255,.12);border-color:#fff;transform:translateY(-2px)}
+
+@media(max-width:640px){.form-row{grid-template-columns:1fr}}
+
 /* ── WHATSAPP FLOTTANT ── */
 .wa-float{
   position:fixed;bottom:28px;right:28px;z-index:999;

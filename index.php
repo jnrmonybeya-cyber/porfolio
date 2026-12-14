@@ -30,6 +30,7 @@ $wa='https://wa.me/22652945620?text='.rawurlencode('Bonjour, je souhaite vous pr
     <li><a href="#projets"    data-en="Projects">Projets</a></li>
     <li><a href="#competences" data-en="Skills">Compétences</a></li>
     <li><a href="#parcours"   data-en="Education">Parcours</a></li>
+    <li><a href="#besoin"     data-en="Your need?">Votre besoin ?</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
   <div class="nav-actions">
@@ -43,6 +44,7 @@ $wa='https://wa.me/22652945620?text='.rawurlencode('Bonjour, je souhaite vous pr
   <a href="#projets"     data-en="Projects">Projets</a>
   <a href="#competences" data-en="Skills">Compétences</a>
   <a href="#parcours"    data-en="Education">Parcours</a>
+  <a href="#besoin"      data-en="Your need?">Votre besoin ?</a>
   <a href="#contact">Contact</a>
   <a href="#contact" class="drawer-cta" data-en="Contact me">Me contacter</a>
 </div>
@@ -135,6 +137,146 @@ $wa='https://wa.me/22652945620?text='.rawurlencode('Bonjour, je souhaite vous pr
 <div class="tl-wrap"><div class="tl rv"><?php foreach($edu as $i=>$e): ?>
 <div<?=$i===0?' class="now"':''?>><time><?=h($e['period'])?></time><h3<?=d($e['title_fr'],$e['title_en'])?>><?=h($e['title_fr'])?></h3><p<?=d($e['place_fr'],$e['place_en'])?>><?=h($e['place_fr'])?></p></div>
 <?php endforeach ?></div></div></div></section>
+
+<?php
+/* ── TRAITEMENT FORMULAIRE BESOIN ── */
+$form_ok=false; $form_err='';
+if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['form_besoin'])){
+  // Anti-robot (honeypot)
+  if(!empty($_POST['website'])){ http_response_code(200); $form_ok=true; /* silencieux */
+  } else {
+    check();
+    // Rate-limit : 3 envois par IP par heure
+    $ip=$_SERVER['REMOTE_ADDR']??'';
+    $cnt=$pdo->prepare('SELECT COUNT(*) FROM messages WHERE ip=? AND created_at > DATE_SUB(NOW(),INTERVAL 1 HOUR)');
+    $cnt->execute([$ip]);
+    if($cnt->fetchColumn()>=3){
+      $form_err='Trop de demandes. Réessaie dans une heure.';
+    } else {
+      $allowed_types=['stage','freelance','site','app'];
+      $allowed_delai=['urgent','1mois','2-3mois','flexible'];
+      $type =in_array($_POST['type']??'',$allowed_types)  ?$_POST['type']  :'stage';
+      $delai=in_array($_POST['delai']??'',$allowed_delai) ?$_POST['delai'] :'flexible';
+      $nom    =mb_substr(trim($_POST['nom']??''),0,120);
+      $contact=mb_substr(trim($_POST['contact']??''),0,200);
+      $msg    =mb_substr(trim($_POST['message']??''),0,1000);
+      if(!$nom||!$contact){
+        $form_err='Merci de renseigner ton nom et ton contact.';
+      } else {
+        $ins=$pdo->prepare('INSERT INTO messages (type,delai,nom,contact,message,ip) VALUES (?,?,?,?,?,?)');
+        $ins->execute([$type,$delai,$nom,$contact,$msg,$ip]);
+        $form_ok=true;
+      }
+    }
+  }
+}
+?>
+<!-- ═══ FORMULAIRE « QUEL BESOIN ? » ═══ -->
+<section id="besoin" class="besoin-section">
+  <div class="wrap">
+    <div class="besoin-intro rv">
+      <h2 data-en="What do you need?">Quel est votre besoin ?</h2>
+      <p class="lead" data-en="Tell me about your project in 2 minutes. I'll reply within 24 hours.">Décrivez-moi votre projet en 2 minutes. Je réponds sous 24 h.</p>
+    </div>
+
+    <?php if($form_ok): ?>
+    <div class="besoin-confirm rv">
+      <div class="confirm-icon">✓</div>
+      <h3 data-en="Request sent!">Demande envoyée !</h3>
+      <p data-en="I'll get back to you within 24 hours.">Je te réponds dans les 24 heures.</p>
+      <a href="#besoin" class="btn g" data-en="Send another">Envoyer une autre demande</a>
+    </div>
+    <?php else: ?>
+    <form class="besoin-form rv" method="post" action="#besoin" novalidate>
+      <input type="hidden" name="form_besoin" value="1">
+      <input type="hidden" name="t" value="<?=csrf()?>">
+      <!-- honeypot -->
+      <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+
+      <?php if($form_err): ?>
+      <p class="form-err"><?=h($form_err)?></p>
+      <?php endif ?>
+
+      <!-- Étape 1 : type de besoin -->
+      <fieldset class="step">
+        <legend data-en="1 — What type of project?">1 — Quel type de besoin ?</legend>
+        <div class="chip-group">
+          <label class="chip-radio">
+            <input type="radio" name="type" value="stage" checked>
+            <span data-en="Internship">Stage</span>
+          </label>
+          <label class="chip-radio">
+            <input type="radio" name="type" value="freelance">
+            <span data-en="Freelance mission">Mission freelance</span>
+          </label>
+          <label class="chip-radio">
+            <input type="radio" name="type" value="site">
+            <span data-en="Website">Site web</span>
+          </label>
+          <label class="chip-radio">
+            <input type="radio" name="type" value="app">
+            <span data-en="App with admin panel">Application avec espace admin</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- Étape 2 : délai -->
+      <fieldset class="step">
+        <legend data-en="2 — When do you need it?">2 — Pour quand ?</legend>
+        <div class="chip-group">
+          <label class="chip-radio">
+            <input type="radio" name="delai" value="urgent">
+            <span data-en="Urgent (this week)">Urgent (cette semaine)</span>
+          </label>
+          <label class="chip-radio">
+            <input type="radio" name="delai" value="1mois">
+            <span data-en="Within 1 month">Dans 1 mois</span>
+          </label>
+          <label class="chip-radio">
+            <input type="radio" name="delai" value="2-3mois">
+            <span data-en="2–3 months">2–3 mois</span>
+          </label>
+          <label class="chip-radio">
+            <input type="radio" name="delai" value="flexible" checked>
+            <span data-en="Flexible">Flexible</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- Étape 3 : coordonnées -->
+      <fieldset class="step">
+        <legend data-en="3 — Who are you?">3 — Qui êtes-vous ?</legend>
+        <div class="form-row">
+          <label>
+            <span data-en="Your name *">Votre nom *</span>
+            <input type="text" name="nom" required maxlength="120"
+                   placeholder="Jean Dupont" value="<?=h($_POST['nom']??'')?>">
+          </label>
+          <label>
+            <span data-en="E-mail or WhatsApp *">E-mail ou WhatsApp *</span>
+            <input type="text" name="contact" required maxlength="200"
+                   placeholder="email@exemple.com ou +226…" value="<?=h($_POST['contact']??'')?>">
+          </label>
+        </div>
+        <label class="full">
+          <span data-en="Short message (optional)">Message court (facultatif)</span>
+          <textarea name="message" rows="3" maxlength="1000"
+                    placeholder="Contexte, contraintes, questions…"><?=h($_POST['message']??'')?></textarea>
+        </label>
+      </fieldset>
+
+      <!-- Soumission -->
+      <div class="form-submit">
+        <button type="submit" class="btn p" data-en="Send my request">Envoyer ma demande</button>
+        <a href="<?=h($wa)?>" target="_blank" rel="noopener" class="btn wa" data-en="or WhatsApp">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" fill="currentColor"/></svg>
+          ou WhatsApp
+        </a>
+      </div>
+    </form>
+    <?php endif ?>
+  </div>
+</section>
 
 <!-- ═══ CONTACT ═══ -->
 <section id="contact" class="ct"><div class="wrap"><h2 class="rv" data-en="Let's work <b>together</b>">Travaillons <b>ensemble</b></h2>

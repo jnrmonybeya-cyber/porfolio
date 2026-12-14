@@ -18,7 +18,13 @@ if(empty($_SESSION['a'])){
       $_SESSION['try']=($_SESSION['try']??0)+1; $_SESSION['tt']=time(); $m='Identifiants incorrects.'; } }
   page('Connexion'); echo '<form method="post" class="box"><h2>Espace administrateur</h2>'.($m?'<p class="err">'.h($m).'</p>':'').'<input type="hidden" name="t" value="'.csrf().'"><label>Identifiant<input name="u" required autofocus></label><label>Mot de passe<input name="p" type="password" required></label><button>Se connecter</button></form>'; exit; }
 
-function page($t){ echo '<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.h($t).'</title><style>body{font:15px/1.5 system-ui;background:#f2f5fa;color:#17243d;margin:0}.box,main{max-width:780px;margin:30px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 12px #0001}nav{background:#0d1b33;display:flex;gap:4px;flex-wrap:wrap;padding:8px 14px}nav a{color:#cfe0ff;text-decoration:none;padding:8px 14px;border-radius:8px}nav a.on,nav a:hover{background:#2a66c8;color:#fff}label{display:block;margin:12px 0;font-weight:600}input,textarea{width:100%;padding:9px;border:1px solid #c5d1e6;border-radius:8px;font:inherit;margin-top:4px;box-sizing:border-box}input[type=checkbox]{width:auto}button,.b{background:#2a66c8;color:#fff;border:0;padding:10px 18px;border-radius:8px;cursor:pointer;text-decoration:none;font:inherit;display:inline-block}.d{background:#b3261e}.err{color:#b3261e}.ok{color:#17753c}.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e3eaf6;padding:10px 0;gap:10px}img.th{max-height:70px;border-radius:8px;display:block;margin-top:6px}.l{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:600px){.l{grid-template-columns:1fr}}</style><body>'; }
+function page($t){
+  $nb=0;
+  try{ $nb=(int)db()->query('SELECT COUNT(*) FROM messages WHERE lu=0')->fetchColumn(); }catch(Exception $e){}
+  $badge=$nb>0?"<span style='background:#e53935;color:#fff;border-radius:99px;padding:1px 7px;font-size:11px;margin-left:4px'>$nb</span>":'';
+  echo '<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.h($t).'</title><style>body{font:15px/1.5 system-ui;background:#f2f5fa;color:#17243d;margin:0}.box,main{max-width:780px;margin:30px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 12px #0001}nav{background:#0d1b33;display:flex;gap:4px;flex-wrap:wrap;padding:8px 14px;align-items:center}nav a{color:#cfe0ff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:14px}nav a.on,nav a:hover{background:#2a66c8;color:#fff}label{display:block;margin:12px 0;font-weight:600}input,textarea{width:100%;padding:9px;border:1px solid #c5d1e6;border-radius:8px;font:inherit;margin-top:4px;box-sizing:border-box}input[type=checkbox]{width:auto}button,.b{background:#2a66c8;color:#fff;border:0;padding:10px 18px;border-radius:8px;cursor:pointer;text-decoration:none;font:inherit;display:inline-block}.d{background:#b3261e}.err{color:#b3261e}.ok{color:#17753c}.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e3eaf6;padding:10px 0;gap:10px}img.th{max-height:70px;border-radius:8px;display:block;margin-top:6px}.l{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:600px){.l{grid-template-columns:1fr}}</style><body>';
+  echo '<nav><a href="admin.php?p=settings">Paramètres</a><a href="admin.php?p=projects">Projets</a><a href="admin.php?p=skills">Compétences</a><a href="admin.php?p=education">Parcours</a><a href="messages.php">Messages'.$badge.'</a><a href="admin.php?p=password">Mot de passe</a><a href="admin.php?out=1" style="margin-left:auto">Déconnexion</a></nav><main>';
+}
 function field($f,$v){ [$c,$l,$ty]=$f+[2=>'']; $x=h($v[$c]??'');
   if($ty==='t') return "<label>$l<textarea name=\"$c\" rows=\"4\">$x</textarea></label>";
   if($ty==='c') return "<label><input type=\"checkbox\" name=\"$c\" value=\"1\"".(($v[$c]??1)?' checked':'')."> $l</label>";
@@ -49,10 +55,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){ check();
     $m='Enregistré.'; }
 }
 page('Administration');
-echo '<nav><a href="./" target="_blank">Voir le site</a><a class="'.($p==='settings'?'on':'').'" href="?p=settings">Infos, photo, CV</a>';
-foreach($T as $k=>$v) echo '<a class="'.($p===$k?'on':'').'" href="?p='.$k.'">'.$v[0].'</a>';
-echo '<a class="'.($p==='password'?'on':'').'" href="?p=password">Mot de passe</a><a href="?out=1">Déconnexion</a></nav><main>';
-if($m) echo '<p class="ok">'.h($m).'</p>';
+if($m) echo '<p class="'.($m&&strpos($m,'ncorr')===false?'ok':'err').'" style="margin-bottom:16px">'.h($m).'</p>';
 $tk='<input type="hidden" name="t" value="'.csrf().'">';
 if($p==='settings'){ $st=settings(); echo "<h2>Informations du site</h2><form method=\"post\" enctype=\"multipart/form-data\">$tk";
   foreach($S as $f){ $k=$f[0]; $ty=$f[2]??''; $v=$st[$k]['v_fr']??''; $e=$st[$k]['v_en']??'';

@@ -32,6 +32,17 @@ CREATE TABLE IF NOT EXISTS education (
   period VARCHAR(40), title_fr VARCHAR(200) NOT NULL, title_en VARCHAR(200),
   place_fr VARCHAR(200), place_en VARCHAR(200), sort INT DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS messages (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  type       VARCHAR(60)  NOT NULL,
+  delai      VARCHAR(60)  NOT NULL,
+  nom        VARCHAR(120) NOT NULL,
+  contact    VARCHAR(200) NOT NULL,
+  message    TEXT,
+  ip         VARCHAR(45),
+  lu         TINYINT(1) DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
 INSERT IGNORE INTO settings (k,v_fr,v_en) VALUES
 ('first_name','Mony-Beya',NULL),('last_name','Ben Mobebi Junior',NULL),
