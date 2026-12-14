@@ -157,56 +157,74 @@ if(tlWrap){
   lineObs.observe(tlWrap);
 }
 
-/* ── CARROUSEL ── */
-const tr=$("#track"),dotsEl=$("#dots");
-if(tr&&dotsEl){
-  const cards=$$(".card");
+/* ── CARROUSEL PILE DE CARTES ── */
+const stackEl=$("#stack"),dotsEl=$("#dots"),counterEl=$("#stack-counter");
+if(stackEl){
+  const cards=[...stackEl.querySelectorAll(".card")];
+  const total=cards.length;
+  let cur=0;
+
+  /* Crée les points */
   cards.forEach((_,k)=>{const b=document.createElement("b");b.dataset.idx=k+1;dotsEl.append(b)});
-  const step=()=>cards[0].offsetWidth+24;
 
-  const upd=()=>{
-    const i=Math.round(tr.scrollLeft/step());
-    const cur2=Math.min(i,cards.length-1);
-    [...dotsEl.children].forEach((d,k)=>d.classList.toggle("on",k===cur2));
+  const CLASSES=["s-active","s-behind-1","s-behind-2","s-hidden","s-exit-left","s-enter-right"];
+
+  function applyStack(active){
+    cards.forEach((c,i)=>{
+      CLASSES.forEach(cl=>c.classList.remove(cl));
+      const diff=(i-active+total)%total;
+      if(diff===0)       c.classList.add("s-active");
+      else if(diff===1)  c.classList.add("s-behind-1");
+      else if(diff===2)  c.classList.add("s-behind-2");
+      else               c.classList.add("s-hidden");
+    });
+    /* dots */
+    [...dotsEl.children].forEach((d,k)=>d.classList.toggle("on",k===active));
+    /* flèches */
     const pv=$("#pv"),nx=$("#nx");
-    if(pv) pv.classList.toggle("disabled",cur2===0);
-    if(nx) nx.classList.toggle("disabled",cur2===cards.length-1);
-  };
+    if(pv) pv.classList.toggle("disabled",total<=1);
+    if(nx) nx.classList.toggle("disabled",total<=1);
+    /* compteur */
+    if(counterEl) counterEl.textContent=(active+1)+" / "+total;
+  }
 
+  function goTo(next,dir){
+    const prev=cur;
+    if(next===prev)return;
+    cur=next;
+    /* animation sortie */
+    cards[prev].classList.remove("s-active");
+    cards[prev].classList.add(dir>0?"s-exit-left":"s-enter-right");
+    setTimeout(()=>{
+      cards[prev].classList.remove("s-exit-left","s-enter-right");
+      applyStack(cur);
+    },480);
+    applyStack(cur);
+  }
+
+  /* Ripple flèche */
   const fireBtn=btn=>{btn.classList.remove("fired");void btn.offsetWidth;btn.classList.add("fired");setTimeout(()=>btn.classList.remove("fired"),500)};
   const fireDot=dot=>{dot.classList.remove("pop");void dot.offsetWidth;dot.classList.add("pop");setTimeout(()=>dot.classList.remove("pop"),450)};
 
   const nx=$("#nx"),pv=$("#pv");
-  if(nx) nx.onclick=()=>{fireBtn(nx);tr.scrollBy({left:step(),behavior:"smooth"})};
-  if(pv) pv.onclick=()=>{fireBtn(pv);tr.scrollBy({left:-step(),behavior:"smooth"})};
+  if(nx) nx.onclick=()=>{fireBtn(nx);goTo((cur+1)%total,1)};
+  if(pv) pv.onclick=()=>{fireBtn(pv);goTo((cur-1+total)%total,-1)};
 
+  /* clic sur dots */
   dotsEl.addEventListener("click",e=>{
     const dot=e.target.closest("b");if(!dot)return;
-    const idx=[...dotsEl.children].indexOf(dot);if(idx<0)return;
-    fireDot(dot);tr.scrollTo({left:idx*step(),behavior:"smooth"});
+    const idx=[...dotsEl.children].indexOf(dot);if(idx<0||idx===cur)return;
+    fireDot(dot);goTo(idx,idx>cur?1:-1);
   });
 
-  tr.addEventListener("scroll",upd,{passive:true});
-  upd();
+  /* swipe tactile */
+  let tsx=0;
+  stackEl.addEventListener("touchstart",e=>{tsx=e.touches[0].clientX},{passive:true});
+  stackEl.addEventListener("touchend",e=>{
+    const dx=e.changedTouches[0].clientX-tsx;
+    if(Math.abs(dx)>50){if(dx<0)goTo((cur+1)%total,1);else goTo((cur-1+total)%total,-1);}
+  },{passive:true});
 
-  let down=false,sx=0,sl=0;
-  tr.addEventListener("pointerdown",e=>{
-    if(e.pointerType!=="mouse")return;
-    down=true;sx=e.clientX;sl=tr.scrollLeft;
-    tr.style.scrollSnapType="none";
-  });
-  addEventListener("pointerup",()=>{
-    if(!down)return;down=false;
-    tr.style.scrollSnapType="";
-  });
-  addEventListener("pointermove",e=>{if(down)tr.scrollLeft=sl-(e.clientX-sx)});
-
-  cards.forEach(c=>{
-    c.addEventListener("pointermove",e=>{
-      if(down||e.pointerType!=="mouse")return;
-      const r=c.getBoundingClientRect();
-      c.style.transform=`perspective(800px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*8}deg) translateY(-6px)`;
-    });
-    c.addEventListener("pointerleave",()=>c.style.transform="");
-  });
+  /* init */
+  applyStack(0);
 }

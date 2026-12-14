@@ -2,7 +2,18 @@
 require 'config.php';
 // Champs : [colonne, libellé, type] — type : '' texte, t textarea, n nombre, c case, f fichier
 $T=[
- 'projects'=>['Projets',[['title_fr','Titre (FR)'],['title_en','Titre (EN)'],['sub_fr','Sous-titre (FR)'],['sub_en','Sous-titre (EN)'],['desc_fr','Description (FR)','t'],['desc_en','Description (EN)','t'],['bullets_fr','Points clés FR (un par ligne)','t'],['bullets_en','Points clés EN (un par ligne)','t'],['tags','Technologies (séparées par des virgules)'],['url','Lien du projet (https://...)'],['repo','Lien GitHub (https://...)'],['image','Photo / capture du projet','f'],['sort','Ordre d\'affichage','n'],['visible','Visible sur le site','c']]],
+ 'projects'=>['Projets',[
+   ['title_fr','Titre (FR)'],['title_en','Titre (EN)'],
+   ['sub_fr','Sous-titre (FR)'],['sub_en','Sous-titre (EN)'],
+   ['desc_fr','Description courte (FR)','t'],['desc_en','Description courte (EN)','t'],
+   ['problem_fr','Problème (FR)','t'],['problem_en','Problème (EN)','t'],
+   ['solution_fr','Ma solution (FR)','t'],['solution_en','Ma solution (EN)','t'],
+   ['result_fr','Résultat (FR)','t'],['result_en','Résultat (EN)','t'],
+   ['role_fr','Mon rôle (FR)'],['role_en','Mon rôle (EN)'],
+   ['tags','Technologies (séparées par des virgules)'],
+   ['url','Démo en ligne (https://...)'],['repo','Lien GitHub (https://...)'],
+   ['image','Photo / capture du projet','f'],
+   ['sort','Ordre d\'affichage','n'],['visible','Visible sur le site','c']]],
  'skills'=>['Compétences',[['cat_fr','Catégorie (FR)'],['cat_en','Catégorie (EN)'],['name','Compétence'],['sort','Ordre de la catégorie','n']]],
  'education'=>['Parcours',[['period','Période'],['title_fr','Intitulé (FR)'],['title_en','Intitulé (EN)'],['place_fr','Lieu (FR)'],['place_en','Lieu (EN)'],['sort','Ordre','n']]],
 ];
@@ -67,7 +78,26 @@ if($p==='settings'){ $st=settings(); echo "<h2>Informations du site</h2><form me
 } elseif(isset($T[$p])){ [$ti,$fs]=$T[$p]; $id=(int)($_GET['id']??0); $new=isset($_GET['new']);
   if($id||$new){ $v=[]; if($id){ $s=db()->prepare("SELECT * FROM $p WHERE id=?"); $s->execute([$id]); $v=$s->fetch()?:[]; }
     echo "<h2>".($id?'Modifier':'Ajouter')."</h2><form method=\"post\" enctype=\"multipart/form-data\" action=\"?p=$p\">$tk<input type=\"hidden\" name=\"id\" value=\"$id\">";
-    foreach($fs as $f) echo field($f,$v); echo '<button>Enregistrer</button> <a href="?p='.$p.'">Annuler</a></form>';
+    /* Pour les projets, afficher FR/EN côte à côte sur les champs textuels */
+    if($p==='projects'){
+      $paired=[]; $seen=[];
+      foreach($fs as $f){
+        $col=$f[0];
+        if(substr($col,-3)==='_fr'){ $base=substr($col,0,-3); $paired[$base]=['fr'=>$f]; $seen[$col]=true; }
+        elseif(substr($col,-3)==='_en'){ $base=substr($col,0,-3); if(isset($paired[$base])) $paired[$base]['en']=$f; else $paired[$col]=['solo'=>$f]; $seen[$col]=true; }
+        else $paired[$col]=['solo'=>$f];
+      }
+      foreach($paired as $base=>$grp){
+        if(isset($grp['fr'])&&isset($grp['en'])){
+          $ty=$grp['fr'][2]??'';
+          echo '<div class="l">'.field([$grp['fr'][0],$grp['fr'][1],$ty],$v).field([$grp['en'][0],$grp['en'][1],$ty],$v).'</div>';
+        } elseif(isset($grp['solo'])) echo field($grp['solo'],$v);
+        elseif(isset($grp['fr'])) echo field($grp['fr'],$v);
+      }
+    } else {
+      foreach($fs as $f) echo field($f,$v);
+    }
+    echo '<button>Enregistrer</button> <a href="?p='.$p.'">Annuler</a></form>';
   } else { echo "<h2>$ti</h2><p><a class=\"b\" href=\"?p=$p&new=1\">+ Ajouter</a></p>";
     foreach(db()->query("SELECT * FROM $p ORDER BY sort,id") as $r) echo '<div class="row"><span>'.h($p==='skills'?$r['cat_fr'].' : '.$r['name']:$r[$fs[0][0]]).'</span><span><a class="b" href="?p='.$p.'&id='.$r['id'].'">Modifier</a> <form method="post" style="display:inline" onsubmit="return confirm(\'Supprimer ?\')">'.$tk.'<button class="d" name="del" value="'.$r['id'].'">Supprimer</button></form></span></div>'; } }
 echo '</main>';

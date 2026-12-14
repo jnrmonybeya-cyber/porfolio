@@ -214,8 +214,12 @@ nav a:hover::after,nav a.active::after{transform:scaleX(1)}
   padding:5px 14px;font-size:13px;color:var(--sub);font-weight:500;transition:.2s;cursor:default}
 .chips span:hover{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-2px)}
 
-/* ── PROJETS ── */
+/* ══════════════════════════════════════════
+   PROJETS — CARROUSEL PILE DE CARTES
+   ══════════════════════════════════════════ */
 .ph-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+
+/* ── Flèches ── */
 .arr{display:flex;align-items:center;gap:10px}
 .arr button{
   position:relative;overflow:hidden;
@@ -236,29 +240,126 @@ nav a:hover::after,nav a.active::after{transform:scaleX(1)}
   background:rgba(26,86,219,.22);transform:scale(0);opacity:1;
   transition:transform .45s ease,opacity .45s ease;pointer-events:none}
 .arr button.fired::after{transform:scale(2.4);opacity:0}
-.track{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;
-  padding:36px max(28px,calc((100vw - 1052px)/2)) 20px;scrollbar-width:none;cursor:none}
-.track::-webkit-scrollbar{display:none}
-.card{flex:0 0 min(380px,82vw);scroll-snap-align:center;
-  background:var(--card);border:1px solid var(--line);border-radius:22px;
-  overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s;
-  will-change:transform;box-shadow:var(--shadow)}
-.card:hover{border-color:var(--sky);box-shadow:var(--shadow2);transform:translateY(-4px)}
-.vis{height:190px;position:relative;overflow:hidden}
-.vis::before{content:"";position:absolute;left:18px;right:18px;top:28px;bottom:-20px;
+
+/* ── Scène pile ── */
+.stack-scene{
+  position:relative;
+  min-height:520px;
+  margin:40px auto 20px;
+  max-width:700px;
+  perspective:1200px}
+
+/* cartes dans la pile */
+.stack-scene .card{
+  position:absolute;top:0;left:0;right:0;
+  background:var(--card);border:1px solid var(--line);border-radius:24px;
+  overflow:hidden;box-shadow:var(--shadow);
+  transition:transform .5s cubic-bezier(.4,0,.2,1),
+             opacity .4s,box-shadow .3s,border-color .3s;
+  will-change:transform,opacity;
+  cursor:default}
+
+/* état actif */
+.stack-scene .card.s-active{
+  transform:translateY(0) scale(1) rotateY(0deg);
+  opacity:1;z-index:10;box-shadow:var(--shadow2)}
+
+/* derrière (visible en décalé) */
+.stack-scene .card.s-behind-1{
+  transform:translateY(16px) scale(.96) rotateY(1deg);
+  opacity:.7;z-index:9;pointer-events:none}
+.stack-scene .card.s-behind-2{
+  transform:translateY(30px) scale(.92) rotateY(2deg);
+  opacity:.4;z-index:8;pointer-events:none}
+.stack-scene .card.s-hidden{
+  transform:translateY(60px) scale(.85);
+  opacity:0;z-index:7;pointer-events:none}
+
+/* sortie vers la gauche */
+.stack-scene .card.s-exit-left{
+  transform:translateX(-110%) rotateY(-18deg) scale(.9);
+  opacity:0;z-index:11;pointer-events:none}
+/* entrée depuis la droite */
+.stack-scene .card.s-enter-right{
+  transform:translateX(110%) rotateY(18deg) scale(.9);
+  opacity:0;z-index:7;pointer-events:none}
+
+/* ── Contenu carte ── */
+.card-vis{
+  height:200px;position:relative;overflow:hidden;flex-shrink:0}
+.card-vis img{width:100%;height:100%;object-fit:cover;
+  transition:transform .4s ease}
+.stack-scene .card.s-active:hover .card-vis img{transform:scale(1.04)}
+.card-vis.v1{background:linear-gradient(135deg,#1a56db,#60a5fa)}
+.card-vis.v2{background:linear-gradient(135deg,#1344b8,#3b82f6)}
+.card-vis.v3{background:linear-gradient(135deg,#1e40af,#93c5fd)}
+.card-vis.v4{background:linear-gradient(135deg,#1d4ed8,#7dd3fc)}
+/* faux écran déco */
+.card-vis::before{content:"";position:absolute;left:18px;right:18px;top:28px;bottom:-20px;
   border-radius:12px 12px 0 0;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3)}
-.vis::after{content:"";position:absolute;left:34px;top:48px;width:44%;height:9px;border-radius:5px;
+.card-vis::after{content:"";position:absolute;left:34px;top:48px;width:44%;height:9px;border-radius:5px;
   background:rgba(255,255,255,.65);
   box-shadow:0 22px 0 rgba(255,255,255,.35),0 44px 0 rgba(255,255,255,.25),0 66px 0 rgba(255,255,255,.18)}
-.v1{background:linear-gradient(135deg,#1a56db,#60a5fa)}
-.v2{background:linear-gradient(135deg,#1344b8,#3b82f6)}
-.v3{background:linear-gradient(135deg,#1e40af,#93c5fd)}
-.v4{background:linear-gradient(135deg,#1d4ed8,#7dd3fc)}
-.cb{padding:26px}
-.cb h3{font-size:21px;margin-bottom:4px;color:var(--ink)}
-.cb small{color:var(--blue);font-size:13px;font-weight:600;letter-spacing:.03em}
-.cb p{color:var(--mut);font-size:15px;margin:12px 0 16px}
-.cb ul{padding-left:18px;color:var(--sub);font-size:14px;margin-bottom:16px;display:grid;gap:4px}
+.card-vis.has-img::before,.card-vis.has-img::after{display:none}
+
+/* aperçu (overlay au survol) */
+.card-preview{
+  position:absolute;inset:0;
+  background:rgba(13,27,51,.82);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .3s;
+  backdrop-filter:blur(2px)}
+.card-preview span{
+  color:#fff;font:600 13px "Instrument Sans";
+  border:1.5px solid rgba(255,255,255,.6);
+  border-radius:99px;padding:7px 18px;
+  letter-spacing:.04em;
+  transform:translateY(6px);transition:transform .3s}
+.stack-scene .card.s-active:hover .card-preview{opacity:1}
+.stack-scene .card.s-active:hover .card-preview span{transform:translateY(0)}
+
+/* corps carte */
+.cb{padding:26px 28px}
+.cb h3{font-size:20px;margin-bottom:3px;color:var(--ink)}
+.cb .card-sub{color:var(--blue);font-size:13px;font-weight:600;letter-spacing:.03em;margin-bottom:16px}
+
+/* badges (rôle + tags) */
+.card-role{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--bg2);border:1px solid var(--line);
+  border-radius:99px;padding:4px 12px;
+  font-size:12px;font-weight:600;color:var(--sub);margin-bottom:14px}
+.card-role svg{width:13px;height:13px;stroke:var(--blue);fill:none;stroke-width:2;flex-shrink:0}
+
+/* grille P/S/R */
+.psr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:600px){.psr{grid-template-columns:1fr}}
+.psr-block{background:var(--bg);border-radius:12px;padding:12px 14px}
+.psr-block strong{display:block;font:700 10px "Instrument Sans";
+  text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:4px}
+.psr-block p{font-size:13px;color:var(--sub);line-height:1.5;margin:0}
+
+/* tags + liens */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chips span{background:var(--bg2);border:1px solid var(--line);border-radius:99px;
+  padding:4px 12px;font-size:12px;color:var(--sub);font-weight:500;transition:.2s;cursor:default}
+.chips span:hover{background:var(--blue);border-color:var(--blue);color:#fff;transform:translateY(-2px)}
+.card-links{display:flex;gap:10px;flex-wrap:wrap}
+.card-links a{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 16px;border-radius:99px;text-decoration:none;font:600 13px "Instrument Sans";
+  border:1.5px solid var(--line);color:var(--sub);transition:.2s}
+.card-links a:hover{border-color:var(--blue);color:var(--blue);background:var(--bg2)}
+.card-links a svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+.card-links a.demo{background:var(--blue);border-color:var(--blue);color:#fff}
+.card-links a.demo:hover{background:var(--blue2);transform:translateY(-1px)}
+
+/* compteur de position */
+.stack-counter{
+  text-align:center;margin-top:16px;
+  font:600 13px "Instrument Sans";color:var(--mut);letter-spacing:.04em}
+
+/* ── Points de pagination ── */
 .dots{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:14px}
 .dots b{
   position:relative;width:8px;height:8px;border-radius:50%;

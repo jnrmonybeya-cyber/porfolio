@@ -119,18 +119,95 @@ $wa='https://wa.me/22652945620?text='.rawurlencode('Bonjour, je souhaite vous pr
 <?php endforeach ?></div></div></section>
 
 <!-- ═══ PROJETS ═══ -->
-<section id="projets"><div class="wrap ph-head"><div><h2 class="rv" data-en="Projects">Projets</h2><p class="lead" data-en="Drag, scroll or use the arrows.">Fais glisser, défile ou utilise les flèches.</p></div>
-<div class="arr"><button id="pv" aria-label="Précédent"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><button id="nx" aria-label="Suivant"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button></div></div>
-<div class="track" id="track"><?php foreach($projects as $i=>$p): ?>
-<article class="card"><?php if($p['image']): ?><img class="vis" src="uploads/<?=h($p['image'])?>" alt="" style="object-fit:cover;width:100%"><?php else: ?><div class="vis v<?=$i%4+1?>"></div><?php endif ?>
-<div class="cb"><h3<?=d($p['title_fr'],$p['title_en'])?>><?=h($p['title_fr'])?></h3><small<?=d($p['sub_fr'],$p['sub_en'])?>><?=h($p['sub_fr'])?></small>
-<p<?=d($p['desc_fr'],$p['desc_en'])?>><?=h($p['desc_fr'])?></p>
-<?php if(trim($p['bullets_fr'])): $bf=array_filter(array_map('trim',explode("\n",$p['bullets_fr']))); $be=array_map('trim',explode("\n",$p['bullets_en']??'')); ?>
-<ul><?php foreach(array_values($bf) as $k=>$b) echo '<li'.d($b,$be[$k]??'').'>'.h($b).'</li>'; ?></ul><?php endif ?>
-<div class="chips"><?php foreach(array_filter(array_map('trim',explode(',',$p['tags']))) as $t) echo '<span>'.h($t).'</span>'; ?></div>
-<?php if($p['url']||$p['repo']): ?><div class="cta" style="margin-top:16px"><?php if($p['url']): ?><a class="btn p" target="_blank" rel="noopener" href="<?=link_ok($p['url'])?>" data-en="View project">Voir le projet</a><?php endif; if($p['repo']): ?><a class="btn g" target="_blank" rel="noopener" href="<?=link_ok($p['repo'])?>" data-en="Source code">Code source</a><?php endif ?></div><?php endif ?>
-</div></article><?php endforeach ?></div>
-<div class="dots" id="dots"></div></section>
+<section id="projets"><div class="wrap">
+  <div class="ph-head">
+    <div>
+      <h2 class="rv" data-en="Projects">Projets</h2>
+      <p class="lead" data-en="Each project: a problem, my solution, the result.">Chaque projet : un problème, ma solution, le résultat.</p>
+    </div>
+    <div class="arr">
+      <button id="pv" aria-label="Précédent"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <button id="nx" aria-label="Suivant"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button>
+    </div>
+  </div>
+
+  <div class="stack-scene" id="stack">
+  <?php foreach($projects as $i=>$p): ?>
+  <article class="card" data-idx="<?=$i?>">
+
+    <!-- Visuel -->
+    <div class="card-vis <?=$p['image']?'has-img':'v'.($i%4+1)?>">
+      <?php if($p['image']): ?>
+        <img src="uploads/<?=h($p['image'])?>" alt="">
+      <?php endif ?>
+      <div class="card-preview">
+        <span data-en="See details">Voir les détails ↓</span>
+      </div>
+    </div>
+
+    <!-- Corps -->
+    <div class="cb">
+      <h3<?=d($p['title_fr'],$p['title_en'])?>><?=h($p['title_fr'])?></h3>
+      <p class="card-sub"<?=d($p['sub_fr'],$p['sub_en'])?>><?=h($p['sub_fr'])?></p>
+
+      <?php if(!empty($p['role_fr'])): ?>
+      <div class="card-role">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span<?=d($p['role_fr'],$p['role_en'])?>><?=h($p['role_fr'])?></span>
+      </div>
+      <?php endif ?>
+
+      <!-- Problème / Solution / Résultat -->
+      <?php if(!empty($p['problem_fr'])||!empty($p['solution_fr'])||!empty($p['result_fr'])): ?>
+      <div class="psr">
+        <?php if(!empty($p['problem_fr'])): ?>
+        <div class="psr-block">
+          <strong data-en="Problem">Problème</strong>
+          <p<?=d($p['problem_fr'],$p['problem_en'])?>><?=h($p['problem_fr'])?></p>
+        </div>
+        <?php endif; if(!empty($p['solution_fr'])): ?>
+        <div class="psr-block">
+          <strong data-en="My solution">Ma solution</strong>
+          <p<?=d($p['solution_fr'],$p['solution_en'])?>><?=h($p['solution_fr'])?></p>
+        </div>
+        <?php endif; if(!empty($p['result_fr'])): ?>
+        <div class="psr-block">
+          <strong data-en="Result">Résultat</strong>
+          <p<?=d($p['result_fr'],$p['result_en'])?>><?=h($p['result_fr'])?></p>
+        </div>
+        <?php endif ?>
+      </div>
+      <?php endif ?>
+
+      <!-- Tags -->
+      <?php $tags=array_filter(array_map('trim',explode(',',$p['tags']))); if($tags): ?>
+      <div class="chips"><?php foreach($tags as $t) echo '<span>'.h($t).'</span>'; ?></div>
+      <?php endif ?>
+
+      <!-- Liens -->
+      <?php if($p['url']||$p['repo']): ?>
+      <div class="card-links">
+        <?php if($p['url']): ?>
+        <a href="<?=link_ok($p['url'])?>" target="_blank" rel="noopener" class="demo">
+          <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span data-en="Live demo">Démo en ligne</span>
+        </a>
+        <?php endif; if($p['repo']): ?>
+        <a href="<?=link_ok($p['repo'])?>" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          GitHub
+        </a>
+        <?php endif ?>
+      </div>
+      <?php endif ?>
+    </div>
+  </article>
+  <?php endforeach ?>
+  </div>
+
+  <p class="stack-counter" id="stack-counter"></p>
+  <div class="dots" id="dots"></div>
+</div></section>
 
 <!-- ═══ PARCOURS ═══ -->
 <section id="parcours" style="background:var(--bg2)"><div class="wrap"><h2 class="rv" data-en="Education">Parcours</h2>
