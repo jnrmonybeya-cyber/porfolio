@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin.php
+Disallow: /messages.php
+Disallow: /install.php
+Disallow: /migrate_messages.php
+Disallow: /migrate_projects.php
+Disallow: /uploads/
+
+Sitemap: https://jnrmonybeya-cyber.github.io/porfolio/sitemap.xml

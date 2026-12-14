@@ -8,7 +8,7 @@ $projects=$pdo->query('SELECT * FROM projects WHERE visible=1 ORDER BY sort,id')
 $skills=[]; foreach($pdo->query('SELECT * FROM skills ORDER BY sort,id') as $r) $skills[$r['cat_fr']]['en']=$r['cat_en'];
 foreach($pdo->query('SELECT * FROM skills ORDER BY sort,id') as $r) $skills[$r['cat_fr']]['items'][]=$r['name'];
 $edu=$pdo->query('SELECT * FROM education ORDER BY sort,id')->fetchAll();
-$photo=v('photo')?'uploads/'.h(v('photo')):'assets/photo.jpg';
+$photo=v('photo')?'uploads/'.h(v('photo')):'assets/photo-opt.jpg';
 $cv=v('cv')?'uploads/'.h(v('cv')):'';
 $words=['fr'=>explode('|',v('roles')?:'Développeur web'),'en'=>explode('|',v('roles','en')?:v('roles'))];
 $name=h(v('first_name').' '.v('last_name'));
@@ -40,13 +40,71 @@ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['form_besoin'])){
     }
   }
 }
+
+/* ── URL canonique ── */
+$proto  = (!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https':'http';
+$host   = $_SERVER['HTTP_HOST']??'localhost';
+$canon  = $proto.'://'.$host.'/portfolio/';
+$og_img = $proto.'://'.$host.'/portfolio/assets/og-image.jpg';
 ?><!DOCTYPE html>
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?=$name?> — Portfolio</title>
-<meta name="description" content="<?=h(v('intro'))?>">
+
+<!-- ── SEO principal ── -->
+<title>Mony-Beya Junior | Développeur web PHP/Laravel, recherche de stage | Ouagadougou</title>
+<meta name="description" content="Étudiant en génie logiciel à Ouagadougou, je crée des applications web sécurisées en PHP et MySQL. Disponible pour un stage.">
+<meta name="keywords" content="développeur web, PHP, Laravel, MySQL, stage, Ouagadougou, Burkina Faso, génie logiciel">
+<meta name="author" content="Mony-Beya Ben Mobebi Junior">
+<link rel="canonical" href="<?=h($canon)?>">
+
+<!-- ── OpenGraph (Facebook, LinkedIn, WhatsApp…) ── -->
+<meta property="og:type"        content="website">
+<meta property="og:url"         content="<?=h($canon)?>">
+<meta property="og:title"       content="Mony-Beya Junior | Développeur web PHP/Laravel — stage Ouagadougou">
+<meta property="og:description" content="Étudiant en génie logiciel à Ouagadougou, je crée des applications web sécurisées en PHP et MySQL. Disponible pour un stage.">
+<meta property="og:image"       content="<?=h($og_img)?>">
+<meta property="og:image:width"  content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale"      content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name"   content="Portfolio — Mony-Beya Junior">
+
+<!-- ── Twitter Card ── -->
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:title"       content="Mony-Beya Junior | Développeur web PHP/Laravel">
+<meta name="twitter:description" content="Étudiant en génie logiciel à Ouagadougou. Applications web sécurisées PHP/MySQL. Disponible pour un stage.">
+<meta name="twitter:image"       content="<?=h($og_img)?>">
+
+<!-- ── Favicon ── -->
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="shortcut icon"             href="assets/favicon.svg">
+
+<!-- ── Données structurées (Google) ── -->
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"Person",
+  "name":"Mony-Beya Ben Mobebi Junior",
+  "jobTitle":"Étudiant en génie logiciel — Développeur web PHP/Laravel",
+  "url":"<?=h($canon)?>",
+  "image":"<?=h($og_img)?>",
+  "email":"<?=h(v('email'))?>",
+  "telephone":"<?=h(v('phone'))?>",
+  "address":{"@type":"PostalAddress","addressLocality":"Ouagadougou","addressCountry":"BF"},
+  "sameAs":[
+    "<?=h(v('linkedin'))?>",
+    "<?=h(v('github'))?>"
+  ]
+}
+</script>
+
+<!-- ── Polices ── -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- ── Styles ── -->
 <link rel="stylesheet" href="assets/style.css">
 </head><body>
 
@@ -175,7 +233,7 @@ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['form_besoin'])){
     <article class="card" data-idx="<?=$i?>" role="button" tabindex="0"
       aria-label="<?=h($p['title_fr'])?> — voir les détails">
       <div class="card-vis <?=$p['image']?'has-img':'v'.($i%4+1)?>">
-        <?php if($p['image']): ?><img src="uploads/<?=h($p['image'])?>" alt=""><?php endif ?>
+        <?php if($p['image']): ?><img src="uploads/<?=h($p['image'])?>" alt="" loading="lazy"><?php endif ?>
         <div class="card-preview" aria-hidden="true">
           <span data-en="Click for details">Cliquer pour le détail</span>
         </div>
