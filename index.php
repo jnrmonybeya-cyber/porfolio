@@ -5,33 +5,102 @@ function v($k,$l='fr'){ global $s; return $s[$k]['v_'.$l]??''; }
 function d($fr,$en){ return $en!==null&&$en!==''?' data-en="'.h($en).'"':''; }
 function link_ok($u){ return preg_match('#^https?://#i',$u)?h($u):'#'; }
 $projects=$pdo->query('SELECT * FROM projects WHERE visible=1 ORDER BY sort,id')->fetchAll();
-$skills=[]; foreach($pdo->query('SELECT * FROM skills ORDER BY sort,id') as $r) $skills[$r['cat_fr']]['en']=$r['cat_en']; 
+$skills=[]; foreach($pdo->query('SELECT * FROM skills ORDER BY sort,id') as $r) $skills[$r['cat_fr']]['en']=$r['cat_en'];
 foreach($pdo->query('SELECT * FROM skills ORDER BY sort,id') as $r) $skills[$r['cat_fr']]['items'][]=$r['name'];
 $edu=$pdo->query('SELECT * FROM education ORDER BY sort,id')->fetchAll();
 $photo=v('photo')?'uploads/'.h(v('photo')):'assets/photo.jpg';
 $cv=v('cv')?'uploads/'.h(v('cv')):'';
 $words=['fr'=>explode('|',v('roles')?:'Développeur web'),'en'=>explode('|',v('roles','en')?:v('roles'))];
 $name=h(v('first_name').' '.v('last_name'));
+$wa='https://wa.me/22652945620?text='.rawurlencode('Bonjour, je souhaite vous proposer un stage.');
 ?><!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?=$name?> — Portfolio</title>
 <meta name="description" content="<?=h(v('intro'))?>">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css"></head><body>
+
 <div id="cursor"></div><div id="cursor-ring"></div>
 <div id="bar"></div>
-<nav><div class="wrap"><b>MBJ</b><ul><li><a href="#apropos" data-en="About">À propos</a></li><li><a href="#competences" data-en="Skills">Compétences</a></li><li><a href="#projets" data-en="Projects">Projets</a></li><li><a href="#parcours" data-en="Education">Parcours</a></li><li><a href="#contact">Contact</a></li></ul><div style="display:flex;align-items:center;gap:12px"><button id="lang" aria-label="Changer de langue">EN</button><button id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div></nav>
-<div id="nav-drawer"><a href="#apropos" data-en="About">À propos</a><a href="#competences" data-en="Skills">Compétences</a><a href="#projets" data-en="Projects">Projets</a><a href="#parcours" data-en="Education">Parcours</a><a href="#contact">Contact</a></div>
 
-<header class="hero"><div class="wrap"><div>
-<h1 class="rv"><?=h(v('first_name'))?><span><?=h(v('last_name'))?></span></h1>
-<p class="role"><i id="typed"></i></p>
-<p<?=d(v('intro'),v('intro','en'))?>><?=h(v('intro'))?></p>
-<div class="cta"><a class="btn p" href="#projets" data-en="See my projects">Voir mes projets</a><?php if($cv): ?><a class="btn g" href="<?=$cv?>" download data-en="Download my CV">Télécharger mon CV</a><?php endif ?></div>
-</div><div class="ph rv"><img id="me" src="<?=$photo?>" alt="Portrait de <?=$name?>"></div></div></header>
+<!-- ═══ NAVIGATION ═══ -->
+<nav><div class="wrap">
+  <b>MBJ</b>
+  <ul>
+    <li><a href="#projets"    data-en="Projects">Projets</a></li>
+    <li><a href="#competences" data-en="Skills">Compétences</a></li>
+    <li><a href="#parcours"   data-en="Education">Parcours</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="#contact" class="btn-contact" data-en="Contact me">Me contacter</a>
+    <button id="lang" aria-label="Changer de langue">EN</button>
+    <button id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</div></nav>
 
+<div id="nav-drawer">
+  <a href="#projets"     data-en="Projects">Projets</a>
+  <a href="#competences" data-en="Skills">Compétences</a>
+  <a href="#parcours"    data-en="Education">Parcours</a>
+  <a href="#contact">Contact</a>
+  <a href="#contact" class="drawer-cta" data-en="Contact me">Me contacter</a>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<header class="hero"><div class="wrap">
+  <div class="hero-text">
+
+    <!-- Promesse principale -->
+    <p class="hero-eyebrow rv" data-en="Software Engineering Student · Ouagadougou">Étudiant en génie logiciel · Ouagadougou</p>
+    <h1 class="hero-promise rv" data-en="I build secure web applications,<br>from the database to the screen.">
+      Je construis des applications web sécurisées,<br>de la base de données à l'écran.
+    </h1>
+
+    <!-- Sous-titre -->
+    <p class="hero-sub rv" data-en="I'm looking for an internship in software and web development. Available and motivated.">
+      Je cherche un stage dans le domaine de la programmation logiciel et web. Disponible et motivé.
+    </p>
+
+    <!-- Rôle animé -->
+    <p class="role rv"><i id="typed"></i></p>
+
+    <!-- Boutons CTA -->
+    <div class="cta rv">
+      <a class="btn p" href="<?=h($wa)?>" target="_blank" rel="noopener"
+         data-en="Offer me an internship">Me proposer un stage</a>
+      <a class="btn g" href="#projets"
+         data-en="See my projects">Voir mes projets</a>
+      <a class="btn wa" href="<?=h($wa)?>" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" fill="currentColor"/></svg>
+        WhatsApp
+      </a>
+    </div>
+
+    <!-- Puces de preuve -->
+    <div class="proof rv">
+      <div class="proof-item">
+        <strong><?=count($projects)?></strong>
+        <span data-en="projects built">projets réalisés</span>
+      </div>
+      <div class="proof-item">
+        <strong data-n="<?=(int)v('stat_tables')?>" data-s="+">0</strong>
+        <span data-en="MySQL tables on my biggest project">tables MySQL sur mon plus gros projet</span>
+      </div>
+      <div class="proof-item">
+        <strong data-n="<?=(int)v('stat_spoken')?>">0</strong>
+        <span data-en="languages spoken">langues parlées</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ph rv"><img id="me" src="<?=$photo?>" alt="Portrait de <?=$name?>"></div>
+</div></header>
+
+<!-- ═══ MARQUEE ═══ -->
 <div class="mq" aria-hidden="true"><div id="mq"></div></div>
 
+<!-- ═══ À PROPOS ═══ -->
 <section id="apropos"><div class="wrap"><h2 class="rv" data-en="About me">À propos de moi</h2>
 <div class="about rv"><p class="lead"<?=d(v('about'),v('about','en'))?>><?=nl2br(h(v('about')))?></p>
 <div class="stats">
@@ -41,11 +110,13 @@ $name=h(v('first_name').' '.v('last_name'));
 <div><strong data-n="<?=(int)v('stat_spoken')?>">0</strong><span data-en="spoken languages">langues parlées</span></div>
 </div></div></div></section>
 
+<!-- ═══ COMPÉTENCES ═══ -->
 <section id="competences" style="background:var(--bg2)"><div class="wrap"><h2 class="rv" data-en="Skills">Compétences</h2>
 <div class="sk rv"><?php foreach($skills as $cat=>$g): ?>
 <div><h3<?=d($cat,$g['en'])?>><?=h($cat)?></h3><div class="chips"><?php foreach($g['items'] as $n) echo '<span>'.h($n).'</span>'; ?></div></div>
 <?php endforeach ?></div></div></section>
 
+<!-- ═══ PROJETS ═══ -->
 <section id="projets"><div class="wrap ph-head"><div><h2 class="rv" data-en="Projects">Projets</h2><p class="lead" data-en="Drag, scroll or use the arrows.">Fais glisser, défile ou utilise les flèches.</p></div>
 <div class="arr"><button id="pv" aria-label="Précédent"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><button id="nx" aria-label="Suivant"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button></div></div>
 <div class="track" id="track"><?php foreach($projects as $i=>$p): ?>
@@ -59,11 +130,13 @@ $name=h(v('first_name').' '.v('last_name'));
 </div></article><?php endforeach ?></div>
 <div class="dots" id="dots"></div></section>
 
+<!-- ═══ PARCOURS ═══ -->
 <section id="parcours" style="background:var(--bg2)"><div class="wrap"><h2 class="rv" data-en="Education">Parcours</h2>
 <div class="tl-wrap"><div class="tl rv"><?php foreach($edu as $i=>$e): ?>
 <div<?=$i===0?' class="now"':''?>><time><?=h($e['period'])?></time><h3<?=d($e['title_fr'],$e['title_en'])?>><?=h($e['title_fr'])?></h3><p<?=d($e['place_fr'],$e['place_en'])?>><?=h($e['place_fr'])?></p></div>
-<?php endforeach ?></div></div></section>
+<?php endforeach ?></div></div></div></section>
 
+<!-- ═══ CONTACT ═══ -->
 <section id="contact" class="ct"><div class="wrap"><h2 class="rv" data-en="Let's work <b>together</b>">Travaillons <b>ensemble</b></h2>
 <p class="lead rv"<?=d(v('available'),v('available','en'))?>><?=h(v('available'))?></p>
 <div class="links rv">
@@ -71,8 +144,20 @@ $name=h(v('first_name').' '.v('last_name'));
 <a href="tel:<?=h(preg_replace('/[^+\d]/','',v('phone')))?>"><small data-en="Phone">Téléphone</small><span><?=h(v('phone'))?></span></a><?php endif; if(v('linkedin')): ?>
 <a href="<?=link_ok(v('linkedin'))?>" target="_blank" rel="noopener"><small>LinkedIn</small><span>LinkedIn</span></a><?php endif; if(v('github')): ?>
 <a href="<?=link_ok(v('github'))?>" target="_blank" rel="noopener"><small>GitHub</small><span>GitHub</span></a><?php endif ?>
-</div><?php if($cv): ?><a class="btn p" href="<?=$cv?>" download data-en="Download my CV">Télécharger mon CV</a><?php endif ?></div></section>
+<a href="<?=h($wa)?>" target="_blank" rel="noopener"><small>WhatsApp</small><span>+226 52 94 56 20</span></a>
+</div>
+<?php if($cv): ?><a class="btn p" href="<?=$cv?>" download data-en="Download my CV" style="margin-top:8px">Télécharger mon CV</a><?php endif ?>
+</div></section>
+
+<!-- ═══ FOOTER ═══ -->
 <footer>© <?=date('Y')?> <?=$name?> · Ouagadougou, Burkina Faso · <a href="admin.php">Admin</a></footer>
+
+<!-- ═══ WHATSAPP FLOTTANT ═══ -->
+<a href="<?=h($wa)?>" target="_blank" rel="noopener" class="wa-float" aria-label="Nous contacter sur WhatsApp">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" fill="currentColor"/></svg>
+  <span data-en="Offer me an internship">Me proposer un stage</span>
+</a>
+
 <script>window.WORDS=<?=json_encode($words,JSON_UNESCAPED_UNICODE|JSON_HEX_TAG)?>;</script>
 <script src="assets/app.js"></script>
 </body></html>
