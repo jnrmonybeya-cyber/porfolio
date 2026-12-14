@@ -116,27 +116,29 @@ nav a:hover::after,nav a.active::after{transform:scaleX(1)}
 .hero .wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:56px;align-items:center}
 .hero-text{display:flex;flex-direction:column;gap:0}
 
-/* eyebrow */
+/* eyebrow — toujours visible, pas de .rv */
 .hero-eyebrow{
   font:600 13px "Instrument Sans";color:var(--blue);
-  text-transform:uppercase;letter-spacing:.1em;margin-bottom:18px}
+  text-transform:uppercase;letter-spacing:.1em;margin-bottom:18px;
+  opacity:1}
 
 /* promesse principale */
 .hero-promise{
   font-size:clamp(28px,4.2vw,54px);font-weight:700;line-height:1.15;
-  letter-spacing:-.02em;color:var(--ink);margin-bottom:20px}
+  letter-spacing:-.02em;color:var(--ink);margin-bottom:20px;
+  opacity:1}
 
 /* sous-titre */
-.hero-sub{color:var(--mut);max-width:50ch;font-size:16px;line-height:1.6;margin-bottom:18px}
+.hero-sub{color:var(--mut);max-width:50ch;font-size:16px;line-height:1.6;margin-bottom:18px;opacity:1}
 
 /* rôle animé */
-.role{margin:0 0 28px;font:500 17px Outfit;min-height:26px;color:var(--sub)}
+.role{margin:0 0 28px;font:500 17px Outfit;min-height:26px;color:var(--sub);opacity:1}
 .role i{font-style:normal;color:var(--blue);
   border-right:2.5px solid var(--blue);padding-right:3px;animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{border-color:transparent}}
 
 /* boutons CTA */
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px;opacity:1}
 
 /* bouton WhatsApp dans le hero */
 .btn.wa{
@@ -146,7 +148,7 @@ nav a:hover::after,nav a.active::after{transform:scaleX(1)}
 .btn.wa:hover{background:#1ebe5d;border-color:#1ebe5d;transform:translateY(-2px);box-shadow:0 6px 24px rgba(37,211,102,.3)}
 
 /* puces de preuve */
-.proof{display:flex;gap:28px;flex-wrap:wrap}
+.proof{display:flex;gap:28px;flex-wrap:wrap;opacity:1}
 .proof-item{display:flex;flex-direction:column;gap:2px}
 .proof-item strong{font:700 32px/1 Outfit;color:var(--blue)}
 .proof-item span{font-size:12px;color:var(--mut);max-width:14ch;line-height:1.3}
@@ -161,7 +163,7 @@ nav a:hover::after,nav a.active::after{transform:scaleX(1)}
 .btn.g:hover{background:rgba(26,86,219,.08);transform:translateY(-2px)}
 
 /* ── PHOTO HERO ── */
-.ph{position:relative;aspect-ratio:4/5;max-width:340px;justify-self:center;width:100%}
+.ph{position:relative;aspect-ratio:4/5;max-width:340px;justify-self:center;width:100%;opacity:1}
 .ph::before{content:"";position:absolute;inset:-16px;border-radius:50%;
   background:conic-gradient(from 0deg,var(--blue),var(--sky2),transparent 55%,var(--blue));
   animation:sp 10s linear infinite;filter:blur(1px);opacity:.7}
@@ -421,6 +423,69 @@ footer{text-align:center;color:var(--mut);font-size:13px;
   padding:30px 0 44px;border-top:1px solid var(--line);background:var(--bg)}
 footer a{color:var(--blue);text-decoration:none}
 footer a:hover{text-decoration:underline}
+
+/* ── MODAL DÉTAILS PROJET ── */
+#proj-modal{
+  position:fixed;inset:0;z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  background:rgba(13,27,51,.6);
+  backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;
+  transition:opacity .3s}
+#proj-modal.open{opacity:1;pointer-events:all}
+.modal-box{
+  background:var(--card);border-radius:24px;
+  max-width:720px;width:100%;
+  max-height:90vh;overflow-y:auto;
+  box-shadow:0 24px 80px rgba(13,27,51,.3);
+  transform:translateY(20px) scale(.97);
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#proj-modal.open .modal-box{transform:none}
+.modal-box::-webkit-scrollbar{width:5px}
+.modal-box::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.modal-vis{height:220px;position:relative;overflow:hidden;border-radius:24px 24px 0 0;flex-shrink:0}
+.modal-vis img{width:100%;height:100%;object-fit:cover}
+.modal-vis.v1{background:linear-gradient(135deg,#1a56db,#60a5fa)}
+.modal-vis.v2{background:linear-gradient(135deg,#1344b8,#3b82f6)}
+.modal-vis.v3{background:linear-gradient(135deg,#1e40af,#93c5fd)}
+.modal-vis.v4{background:linear-gradient(135deg,#1d4ed8,#7dd3fc)}
+.modal-close{
+  position:absolute;top:14px;right:14px;z-index:10;
+  width:36px;height:36px;border-radius:50%;border:none;
+  background:rgba(13,27,51,.55);color:#fff;
+  cursor:pointer;backdrop-filter:blur(4px);
+  transition:background .2s,transform .2s;
+  display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:rgba(13,27,51,.85);transform:scale(1.1)}
+.modal-body{padding:28px 32px 32px}
+.modal-body h3{font-size:24px;margin-bottom:4px;color:var(--ink)}
+.modal-sub{color:var(--blue);font-size:14px;font-weight:600;letter-spacing:.03em;margin-bottom:16px}
+.modal-role{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--bg2);border:1px solid var(--line);
+  border-radius:99px;padding:5px 14px;
+  font-size:13px;font-weight:600;color:var(--sub);margin-bottom:20px}
+.modal-role svg{width:14px;height:14px;stroke:var(--blue);fill:none;stroke-width:2;flex-shrink:0}
+.modal-psr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:22px}
+@media(max-width:560px){.modal-psr{grid-template-columns:1fr}}
+.modal-psr-block{background:var(--bg);border-radius:14px;padding:14px 16px}
+.modal-psr-block strong{display:block;font:700 10px "Instrument Sans";
+  text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:6px}
+.modal-psr-block p{font-size:14px;color:var(--sub);line-height:1.6;margin:0}
+.modal-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
+.modal-chips span{background:var(--bg2);border:1px solid var(--line);border-radius:99px;
+  padding:5px 13px;font-size:13px;color:var(--sub);font-weight:500}
+.modal-links{display:flex;gap:10px;flex-wrap:wrap}
+.modal-links a{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 20px;border-radius:99px;text-decoration:none;font:600 14px "Instrument Sans";
+  border:1.5px solid var(--line);color:var(--sub);transition:.2s}
+.modal-links a:hover{border-color:var(--blue);color:var(--blue);background:var(--bg2)}
+.modal-links a.demo{background:var(--blue);border-color:var(--blue);color:#fff}
+.modal-links a.demo:hover{background:var(--blue2);transform:translateY(-1px)}
+.modal-links a svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 
 /* ── SCROLL REVEAL ── */
 .rv{opacity:0;transform:translateY(28px);transition:opacity .75s,transform .75s}

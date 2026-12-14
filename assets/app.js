@@ -227,4 +227,87 @@ if(stackEl){
 
   /* init */
   applyStack(0);
+
+  /* ── MODAL DÉTAILS ── */
+  const modal=$("#proj-modal");
+  const svgLink=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
+  const svgGH=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>`;
+
+  function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+
+  function openModal(idx){
+    if(!modal||!window.PROJECTS)return;
+    const p=window.PROJECTS[idx];if(!p)return;
+    const lang=en?"en":"fr";
+    const t   =p["title_"+lang]   ||p.title_fr;
+    const sub =p["sub_"+lang]     ||p.sub_fr;
+    const role=p["role_"+lang]    ||p.role_fr;
+    const prob=p["problem_"+lang] ||p.problem_fr;
+    const sol =p["solution_"+lang]||p.solution_fr;
+    const res =p["result_"+lang]  ||p.result_fr;
+
+    /* visuel */
+    const vis=$("#modal-vis");
+    vis.className="modal-vis "+(p.image?"":p.vis_class);
+    vis.querySelector("img")?.remove();
+    if(p.image){const img=new Image();img.src="uploads/"+p.image;img.alt="";vis.prepend(img);}
+
+    /* textes */
+    $("#modal-title").textContent=t;
+    $("#modal-sub").textContent=sub;
+    const roleEl=$("#modal-role");
+    if(role){roleEl.style.display="inline-flex";$("#modal-role-text").textContent=role;}
+    else roleEl.style.display="none";
+
+    /* PSR */
+    const psrEl=$("#modal-psr");psrEl.innerHTML="";
+    const lbls=en?["Problem","My solution","Result"]:["Problème","Ma solution","Résultat"];
+    [prob,sol,res].forEach((txt,i)=>{
+      if(!txt)return;
+      psrEl.innerHTML+=`<div class="modal-psr-block"><strong>${esc(lbls[i])}</strong><p>${esc(txt)}</p></div>`;
+    });
+
+    /* tags */
+    const chipsEl=$("#modal-chips");chipsEl.innerHTML="";
+    (p.tags||"").split(",").map(t=>t.trim()).filter(Boolean).forEach(t=>{
+      chipsEl.innerHTML+=`<span>${esc(t)}</span>`;
+    });
+
+    /* liens */
+    const linksEl=$("#modal-links");linksEl.innerHTML="";
+    if(p.url) linksEl.innerHTML+=`<a href="${esc(p.url)}" target="_blank" rel="noopener" class="demo">${svgLink}<span>${en?"Live demo":"Démo en ligne"}</span></a>`;
+    if(p.repo) linksEl.innerHTML+=`<a href="${esc(p.repo)}" target="_blank" rel="noopener">${svgGH} GitHub</a>`;
+
+    modal.classList.add("open");
+    document.body.style.overflow="hidden";
+  }
+
+  function closeModal(){
+    if(!modal)return;
+    modal.classList.remove("open");
+    document.body.style.overflow="";
+  }
+
+  /* clic sur carte active → ouvrir */
+  stackEl.addEventListener("click",e=>{
+    const card=e.target.closest(".card");
+    if(!card||!card.classList.contains("s-active"))return;
+    if(e.target.closest("a,button"))return;
+    openModal(cur);
+  });
+
+  /* Enter/Espace */
+  stackEl.addEventListener("keydown",e=>{
+    if((e.key==="Enter"||e.key===" ")&&e.target.closest(".card.s-active")){
+      e.preventDefault();openModal(cur);
+    }
+  });
+
+  /* fermer */
+  if(modal){
+    const closeBtn=$("#modal-close");
+    if(closeBtn) closeBtn.onclick=closeModal;
+    modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+  }
 }
